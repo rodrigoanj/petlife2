@@ -16,15 +16,18 @@
 
 </head>
 
-<body>
+<body data-page="home">
 
-    <!-- TÍTULO -->
+    <header class="topo">
 
-    <h1>Gerenciador De PetShop</h1>
+        <div>
+            <h1>Gerenciador De PetShop</h1>
+            <p class="subtitulo">
+                Sistema de gerenciamento de pets
+            </p>
+        </div>
 
-    <p class="subtitulo">
-        Sistema de gerenciamento de pets
-    </p>
+    </header>
 
     <!-- FEEDBACK -->
 
@@ -37,6 +40,18 @@
     <!-- FORMULÁRIO -->
 
     <form autocomplete="off">
+
+        <label for="NomeDono">
+            Nome do Dono
+        </label>
+
+        <input
+            type="text"
+            id="NomeDono"
+            name="NomeDono"
+            placeholder="Digite o nome do dono"
+            autocomplete="off"
+        >
 
         <label for="NomePet">
             Nome do Pet
@@ -86,6 +101,41 @@
             autocomplete="off"
         >
 
+        <label for="PesoPet">
+            Peso do Pet
+        </label>
+
+        <input
+            type="number"
+            id="PesoPet"
+            name="PesoPet"
+            placeholder="Digite o peso"
+            step="0.1"
+            autocomplete="off"
+        >
+
+        <label for="ObservacoesPet">
+            Observações
+        </label>
+
+        <textarea
+            id="ObservacoesPet"
+            name="ObservacoesPet"
+            placeholder="Digite observações sobre o pet"
+            rows="4"
+        ></textarea>
+
+        <label for="FotoPet">
+            Foto do Pet
+        </label>
+
+        <input
+            type="file"
+            id="FotoPet"
+            name="FotoPet"
+            accept="image/*"
+        >
+
         <input
             type="submit"
             value="Cadastrar"
@@ -95,29 +145,36 @@
 
     <!-- TABELA -->
 
-    <table>
 
-        <thead>
+<table>
 
-            <tr>
+    <thead>
 
-                <th>Nome</th>
+        <tr>
 
-                <th>Raça</th>
+            <th>Nome do Dono</th>
 
-                <th>Idade</th>
+            <th>Nome do Pet</th>
 
-                <th>Espécie</th>
+            <th>Raça</th>
 
-                <th>Ações</th>
+            <th>Idade</th>
 
-            </tr>
+            <th>Espécie</th>
 
-        </thead>
+            <th>Peso</th>
 
-        <tbody id="tabela-pets"></tbody>
+            <th>Observações</th>
 
-    </table>
+            <th>Ações</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody id="tabela-pets"></tbody>
+
+</table>
 
     <!-- SUPABASE -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

@@ -1,0 +1,826 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+    background:
+        linear-gradient(
+            135deg,
+            #0f172a,
+            #1e293b
+        );
+
+    min-height: 100vh;
+
+    padding: 40px;
+
+    color: white;
+}
+
+.topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    max-width: 980px;
+    margin: 0 auto 35px;
+}
+
+.topo-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.topo button,
+.topo .page-link {
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #06b6d4, #3b82f6);
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.topo button:hover,
+.topo .page-link:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+}
+
+.pet-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+}
+
+.pet-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+    background: #0f172a;
+}
+
+.pet-card-content {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pet-card h2 {
+    font-size: 22px;
+    margin-bottom: 4px;
+}
+
+.pet-card p {
+    color: #cbd5e1;
+    line-height: 1.5;
+}
+
+.pet-card .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(59,130,246,0.16);
+    color: #e2e8f0;
+    font-weight: 700;
+}
+
+.pet-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.pet-card button {
+    flex: 1 1 110px;
+    border-radius: 12px;
+    border: none;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    cursor: pointer;
+}
+
+.pet-card button.delete {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.pet-card button.view {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.pet-card button:hover {
+    transform: translateY(-1px);
+}
+
+.subtitulo a {
+    color: #38bdf8;
+    text-decoration: none;
+}
+
+.subtitulo a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   TÍTULO
+========================= */
+
+h1 {
+
+    text-align: center;
+
+    font-size: 42px;
+
+    margin-bottom: 10px;
+
+    color: #ffffff;
+}
+
+.subtitulo {
+
+    text-align: center;
+
+    color: #cbd5e1;
+
+    margin-bottom: 40px;
+
+    font-size: 18px;
+}
+
+/* =========================
+   CARD FORMULÁRIO
+========================= */
+
+form {
+
+    background: rgba(255,255,255,0.08);
+
+    backdrop-filter: blur(10px);
+
+    border: 1px solid rgba(255,255,255,0.1);
+
+    max-width: 500px;
+
+    margin: auto;
+
+    padding: 35px;
+
+    border-radius: 22px;
+
+    box-shadow:
+        0 8px 30px rgba(0,0,0,0.35);
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 15px;
+
+    margin-bottom: 45px;
+}
+
+label {
+
+    font-weight: 600;
+
+    color: #f1f5f9;
+}
+
+input {
+
+    width: 100%;
+
+    padding: 14px;
+
+    border-radius: 12px;
+
+    border: 1px solid rgba(255,255,255,0.15);
+
+    background: rgba(255,255,255,0.08);
+
+    color: white;
+
+    font-size: 15px;
+
+    transition: 0.3s;
+}
+
+textarea {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-size: 15px;
+    resize: vertical;
+    min-height: 100px;
+    transition: 0.3s;
+}
+
+textarea::placeholder {
+    color: #cbd5e1;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56,189,248,0.5);
+}
+
+input::placeholder {
+
+    color: #cbd5e1;
+}
+
+input:focus {
+
+    outline: none;
+
+    border-color: #38bdf8;
+
+    box-shadow:
+        0 0 12px rgba(56,189,248,0.5);
+}
+
+/* =========================
+   BOTÃO CADASTRAR
+========================= */
+
+input[type="submit"] {
+
+    background:
+        linear-gradient(
+            135deg,
+            #06b6d4,
+            #3b82f6
+        );
+
+    border: none;
+
+    color: white;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+
+    margin-top: 10px;
+}
+
+input[type="submit"]:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 20px rgba(59,130,246,0.4);
+}
+
+/* =========================
+   TABELA
+========================= */
+
+table {
+
+    width: 95%;
+
+    margin: auto;
+
+    border-collapse: collapse;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+
+    background: rgba(255,255,255,0.08);
+
+    backdrop-filter: blur(12px);
+
+    box-shadow:
+        0 8px 30px rgba(0,0,0,0.35);
+}
+
+th {
+
+    background:
+        linear-gradient(
+            135deg,
+            #06b6d4,
+            #3b82f6
+        );
+
+    color: white;
+
+    padding: 18px;
+
+    font-size: 15px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 1px;
+}
+
+td {
+
+    padding: 16px;
+
+    text-align: center;
+
+    border-bottom:
+        1px solid rgba(255,255,255,0.08);
+
+    color: #f8fafc;
+}
+
+tr:hover {
+
+    background:
+        rgba(255,255,255,0.05);
+}
+
+/* =========================
+   BOTÕES
+========================= */
+
+button {
+
+    border: none;
+
+    padding: 10px 14px;
+
+    border-radius: 10px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+
+    margin: 3px;
+
+    color: white;
+}
+
+/* EDITAR */
+
+.btn-editar {
+
+    background:
+        linear-gradient(
+            135deg,
+            #22c55e,
+            #16a34a
+        );
+}
+
+.btn-excluir {
+
+    background:
+        linear-gradient(
+            135deg,
+            #ef4444,
+            #dc2626
+        );
+}
+
+button:hover {
+
+    transform: scale(1.05);
+
+    opacity: 0.95;
+}
+
+/* =========================
+   FEEDBACK
+========================= */
+
+#feedback {
+
+    max-width: 500px;
+
+    margin: auto;
+
+    margin-bottom: 20px;
+
+    text-align: center;
+
+    font-weight: bold;
+}
+
+/* =========================
+   RESPONSIVO
+========================= */
+
+@media (max-width: 768px) {
+
+    body {
+
+        padding: 20px;
+    }
+
+    form {
+
+        width: 100%;
+    }
+
+    table {
+
+        width: 100%;
+
+        font-size: 13px;
+    }
+
+    th,
+    td {
+
+        padding: 12px;
+    }
+
+    h1 {
+
+        font-size: 32px;
+    }
+}
+
+/* =========================
+   DASHBOARD - ESTATÍSTICAS
+========================= */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto 40px;
+}
+
+.stat-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    transition: 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    background: rgba(255,255,255,0.12);
+}
+
+.stat-icon {
+    font-size: 48px;
+}
+
+.stat-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #cbd5e1;
+    font-weight: 600;
+    margin: 0;
+}
+
+.stat-number {
+    font-size: 32px;
+    font-weight: 700;
+    color: #06b6d4;
+    margin: 0;
+}
+
+.dashboard-section {
+    max-width: 1100px;
+    margin: 0 auto 40px;
+}
+
+.section-title {
+    font-size: 24px;
+    margin-bottom: 24px;
+    color: #ffffff;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        padding: 16px;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .stat-icon {
+        font-size: 36px;
+    }
+
+    .stat-number {
+        font-size: 24px;
+    }
+
+    .section-title {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topo {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+
+    .topo-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .topo button,
+    .topo .page-link {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .subtitulo {
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    form {
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .cards-grid {
+        gap: 16px;
+    }
+
+    .pet-card {
+        border-radius: 16px;
+    }
+
+    .pet-card img {
+        height: 160px;
+    }
+
+    .pet-card-content {
+        padding: 16px;
+        gap: 8px;
+    }
+
+    .pet-card h2 {
+        font-size: 18px;
+    }
+
+    .pet-card p {
+        font-size: 13px;
+    }
+
+    .stat-card h3 {
+        font-size: 12px;
+    }
+
+    .stat-number {
+        font-size: 20px;
+    }
+
+    table {
+        font-size: 11px;
+    }
+
+    th,
+    td {
+        padding: 8px;
+    }
+
+    .btn-editar,
+    .btn-excluir {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+}
+
+/* =========================
+   MELHORIAS - CARDS HOVER
+========================= */
+
+.pet-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.pet-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.6s;
+    z-index: 1;
+}
+
+.pet-card:hover::before {
+    left: 100%;
+}
+
+.pet-card:hover {
+    box-shadow: 0 20px 60px rgba(6,182,212,0.3);
+    border-color: rgba(6,182,212,0.3);
+    transform: translateY(-8px);
+}
+
+.pet-card-actions button {
+    transition: all 0.3s ease;
+    min-height: 44px;
+}
+
+.pet-card-actions button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.pet-card-actions button.view:hover {
+    box-shadow: 0 8px 20px rgba(59,130,246,0.4);
+}
+
+.pet-card-actions button.delete:hover {
+    box-shadow: 0 8px 20px rgba(239,68,68,0.4);
+}
+
+/* =========================
+   MELHORIAS - FORMULÁRIO
+========================= */
+
+form {
+    transition: all 0.3s ease;
+}
+
+form:hover {
+    box-shadow: 0 12px 40px rgba(59,130,246,0.2);
+}
+
+input,
+textarea {
+    transition: all 0.3s ease;
+}
+
+input:hover,
+textarea:hover {
+    border-color: rgba(56,189,248,0.4);
+}
+
+input:focus,
+textarea:focus {
+    box-shadow: 0 0 20px rgba(56,189,248,0.6);
+    border-color: #06b6d4;
+}
+
+/* =========================
+   MELHORIAS - BOTÕES
+========================= */
+
+button {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+/* =========================
+   MELHORIAS - TABELA
+========================= */
+
+table {
+    transition: all 0.3s ease;
+}
+
+tbody tr {
+    transition: all 0.3s ease;
+}
+
+tbody tr:hover {
+    background: rgba(59,130,246,0.15);
+    box-shadow: inset 0 0 10px rgba(59,130,246,0.1);
+}
+
+/* =========================
+   MELHORIAS - GRID RESPONSIVO
+========================= */
+
+.cards-grid {
+    transition: all 0.3s ease;
+}
+
+@media (max-width: 1200px) {
+    .cards-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .cards-grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .stat-card {
+        gap: 12px;
+    }
+
+    .stat-icon {
+        font-size: 40px;
+    }
+
+    .stat-number {
+        font-size: 28px;
+    }
+}
+
+/* =========================
+   ACESSIBILIDADE
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .pet-card::before {
+        display: none;
+    }
+}
+
+/* =========================
+   DARK MODE ENHANCEMENTS
+========================= */
+
+input[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pet-card img {
+    transition: all 0.3s ease;
+}
+
+.pet-card:hover img {
+    transform: scale(1.05);
+}

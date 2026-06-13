@@ -14,20 +14,17 @@ const supabaseClient = supabase.createClient(
     SUPABASE_KEY
 );
 
+const STORAGE_BUCKET = 'pet-photos';
+
 // ==========================
 // ELEMENTOS HTML
 // ==========================
 
 const form = document.querySelector('form');
-
-const tbody =
-document.getElementById('tabela-pets');
-
-const feedback =
-document.getElementById('feedback');
-
-const submitButton =
-form.querySelector('input[type="submit"]');
+const tbody = document.getElementById('tabela-pets');
+const petsContainer = document.getElementById('pets-container');
+const feedback = document.getElementById('feedback');
+const submitButton = form?.querySelector('input[type="submit"]');
 
 // ==========================
 // FUNÇÃO DE MENSAGEM
@@ -38,39 +35,27 @@ function mostrarMensagem(
     tipo = 'success'
 ) {
 
+    if (!feedback) return;
+
     feedback.textContent = texto;
-
     feedback.style.padding = '10px';
-
     feedback.style.marginBottom = '10px';
-
     feedback.style.borderRadius = '8px';
-
     feedback.style.textAlign = 'center';
 
     if (tipo === 'success') {
-
-        feedback.style.background =
-        '#16a34a';
-
+        feedback.style.background = '#16a34a';
         feedback.style.color = 'white';
     }
 
     if (tipo === 'error') {
-
-        feedback.style.background =
-        '#dc2626';
-
+        feedback.style.background = '#dc2626';
         feedback.style.color = 'white';
     }
 
     setTimeout(() => {
-
         feedback.textContent = '';
-
-        feedback.style.background =
-        'transparent';
-
+        feedback.style.background = 'transparent';
     }, 3000);
 }
 
@@ -79,12 +64,47 @@ function mostrarMensagem(
 // ==========================
 
 function setLoading(status) {
+    if (!submitButton) return;
 
     submitButton.disabled = status;
-
     submitButton.value = status
         ? 'Carregando...'
         : 'Cadastrar';
+}
+
+// ==========================
+// UPLOAD DE FOTO
+// ==========================
+
+async function uploadPetPhoto(file) {
+    if (!file) return null;
+
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 10)}.${fileExt}`;
+    const filePath = fileName;
+
+    const { data, error: uploadError } = await supabaseClient
+        .storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, {
+            cacheControl: '3600',
+            upsert: false
+        });
+
+    if (uploadError) {
+        throw uploadError;
+    }
+
+    const { data: publicData, error: urlError } = await supabaseClient
+        .storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+    if (urlError) {
+        throw urlError;
+    }
+
+    return publicData.publicUrl;
 }
 
 // ==========================
@@ -92,72 +112,42 @@ function setLoading(status) {
 // ==========================
 
 async function carregarPets() {
-
     try {
-
-        const { data, error } =
-        await supabaseClient
+        let query = supabaseClient
             .from('pets')
             .select('*')
             .order('id', {
                 ascending: false
             });
 
-        if (error) {
+        let data, error;
 
-            console.error(error);
-
-            mostrarMensagem(
-                error.message,
-                'error'
+        try {
+            // timeout de 5 segundos para carregar pets
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('carregarPets timeout')), 5000)
             );
 
+            const result = await Promise.race([query, timeoutPromise]);
+            data = result.data;
+            error = result.error;
+        } catch (err) {
+            error = err;
+            data = null;
+        }
+
+        if (error) {
+            console.error(error);
+            mostrarMensagem(
+                error.message || 'Erro ao carregar pets',
+                'error'
+            );
             return;
         }
 
-        tbody.innerHTML = '';
-
-        data.forEach((pet) => {
-
-            const tr =
-            document.createElement('tr');
-
-            tr.innerHTML = `
-
-                <td>${pet.nome}</td>
-
-                <td>${pet.raca}</td>
-
-                <td>${pet.idade}</td>
-
-                <td>${pet.especie}</td>
-
-                <td>
-
-                    <button
-                        class="btn-editar"
-                        onclick="editarPet(${pet.id})"
-                    >
-                        Editar
-                    </button>
-
-                    <button
-                        class="btn-excluir"
-                        onclick="excluirPet(${pet.id})"
-                    >
-                        Excluir
-                    </button>
-
-                </td>
-            `;
-
-            tbody.appendChild(tr);
-        });
-
+        renderPetTable(data);
     } catch (err) {
-
         console.error(err);
-
         mostrarMensagem(
             'Erro ao carregar pets',
             'error'
@@ -165,99 +155,182 @@ async function carregarPets() {
     }
 }
 
+function renderPetTable(data) {
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 20px;">Nenhum pet registrado</td></tr>';
+        return;
+    }
+
+    data.forEach((pet) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${pet.nome_dono || '—'}</td>
+            <td>${pet.nome}</td>
+            <td>${pet.raca}</td>
+            <td>${pet.idade}</td>
+            <td>${pet.especie}</td>
+            <td>${pet.peso || '—'}</td>
+            <td>${pet.observacoes || '—'}</td>
+            <td>
+                <button class="btn-editar" onclick="editarPet(${pet.id})">Editar</button>
+                <button class="btn-excluir" onclick="excluirPet(${pet.id})">Excluir</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function formatDate(value) {
+    if (!value) return 'Não disponível';
+    return new Date(value).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    });
+}
+
 // ==========================
 // CADASTRAR PET
 // ==========================
 
-form.addEventListener(
-    'submit',
-    async (event) => {
+if (form) {
+    form.addEventListener(
+        'submit',
+        async (event) => {
 
-        event.preventDefault();
+            event.preventDefault();
 
-        setLoading(true);
+            setLoading(true);
 
-        try {
+            try {
 
-            const nome =
-            document
-            .getElementById('NomePet')
-            .value;
+                const nomeDono =
+                document
+                .getElementById('NomeDono')
+                .value;
 
-            const raca =
-            document
-            .getElementById('RacaPet')
-            .value;
+                const nome =
+                document
+                .getElementById('NomePet')
+                .value;
 
-            const idade =
-            document
-            .getElementById('IdadePet')
-            .value;
+                const raca =
+                document
+                .getElementById('RacaPet')
+                .value;
 
-            const especie =
-            document
-            .getElementById('EspeciePet')
-            .value;
+                const idade =
+                document
+                .getElementById('IdadePet')
+                .value;
 
-            const { error } =
-            await supabaseClient
-                .from('pets')
-                .insert([
-                    {
-                        nome,
-                        raca,
-                        idade,
-                        especie
-                    }
-                ]);
+                const especie =
+                document
+                .getElementById('EspeciePet')
+                .value;
 
-            if (error) {
+                const peso =
+                document
+                .getElementById('PesoPet')
+                .value;
 
-                console.error(error);
+                const observacoes =
+                document
+                .getElementById('ObservacoesPet')
+                .value;
+
+                const fotoArquivo =
+                document
+                .getElementById('FotoPet')
+                .files[0];
+
+                let photoUrl = null;
+                if (fotoArquivo) {
+                    photoUrl = await uploadPetPhoto(fotoArquivo);
+                }
+
+                let error, insertData;
+
+                try {
+                    // timeout de 5 segundos para insert
+                    const timeoutPromise = new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('insert timeout')), 5000)
+                    );
+
+                    const insertPromise = supabaseClient
+                        .from('pets')
+                        .insert([
+                            {
+                                nome,
+                                nome_dono: nomeDono,
+                                raca,
+                                idade,
+                                especie,
+                                peso,
+                                observacoes,
+                                photo_url: photoUrl
+                            }
+                        ]);
+
+                    insertData = await Promise.race([insertPromise, timeoutPromise]);
+                    error = insertData.error;
+                } catch (err) {
+                    error = err;
+                }
+
+                if (error) {
+
+                    console.error(error);
+
+                    mostrarMensagem(
+                        error.message || 'Erro ao cadastrar pet',
+                        'error'
+                    );
+
+                    setLoading(false);
+
+                    return;
+                }
+
+                Swal.fire({
+
+                    title: 'Sucesso!',
+
+                    text:
+                    'Pet cadastrado com sucesso.',
+
+                    icon: 'success',
+
+                    background: '#1e293b',
+
+                    color: '#fff',
+
+                    confirmButtonColor: '#3b82f6'
+                });
+
+                form.reset();
+                document.getElementById('FotoPet').value = '';
+                document.getElementById('ObservacoesPet').value = '';
+
+                carregarPets();
+
+            } catch (err) {
+
+                console.error(err);
 
                 mostrarMensagem(
-                    error.message,
+                    'Erro inesperado',
                     'error'
                 );
-
-                setLoading(false);
-
-                return;
             }
 
-            Swal.fire({
-
-                title: 'Sucesso!',
-
-                text:
-                'Pet cadastrado com sucesso.',
-
-                icon: 'success',
-
-                background: '#1e293b',
-
-                color: '#fff',
-
-                confirmButtonColor: '#3b82f6'
-            });
-
-            form.reset();
-
-            carregarPets();
-
-        } catch (err) {
-
-            console.error(err);
-
-            mostrarMensagem(
-                'Erro inesperado',
-                'error'
-            );
+            setLoading(false);
         }
-
-        setLoading(false);
-    }
-);
+    );
+}
 
 // ==========================
 // EXCLUIR PET
@@ -291,11 +364,24 @@ async function excluirPet(id) {
 
     if (!resultado.isConfirmed) return;
 
-    const { error } =
-    await supabaseClient
-        .from('pets')
-        .delete()
-        .eq('id', id);
+    let error;
+
+    try {
+        // timeout de 5 segundos para delete
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('timeout')), 5000)
+        );
+
+        const deletePromise = supabaseClient
+            .from('pets')
+            .delete()
+            .eq('id', id);
+
+        const result = await Promise.race([deletePromise, timeoutPromise]);
+        error = result.error;
+    } catch (err) {
+        error = err;
+    }
 
     if (error) {
 
@@ -343,12 +429,38 @@ async function excluirPet(id) {
 
 async function editarPet(id) {
 
-    const { data: pet } =
-    await supabaseClient
-        .from('pets')
-        .select('*')
-        .eq('id', id)
-        .single();
+    let petData;
+
+    try {
+        // timeout de 5 segundos para carregar pet
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('timeout')), 5000)
+        );
+
+        const selectPromise = supabaseClient
+            .from('pets')
+            .select('*')
+            .eq('id', id)
+            .single();
+
+        const result = await Promise.race([selectPromise, timeoutPromise]);
+        petData = result.data;
+
+        if (result.error) {
+            throw result.error;
+        }
+    } catch (err) {
+        Swal.fire({
+            title: 'Erro',
+            text: 'Não foi possível carregar o pet',
+            icon: 'error',
+            background: '#1e293b',
+            color: '#fff'
+        });
+        return;
+    }
+
+    const pet = petData;
 
     const { value: formValues } =
     await Swal.fire({
@@ -356,6 +468,13 @@ async function editarPet(id) {
         title: 'Editar Pet',
 
         html: `
+
+            <input
+                id="swal-nome-dono"
+                class="swal2-input"
+                placeholder="Nome do Dono"
+                value="${pet.nome_dono || ''}"
+            >
 
             <input
                 id="swal-nome"
@@ -384,6 +503,19 @@ async function editarPet(id) {
                 placeholder="Espécie"
                 value="${pet.especie}"
             >
+
+            <input
+                id="swal-peso"
+                class="swal2-input"
+                placeholder="Peso"
+                value="${pet.peso || ''}"
+            >
+
+            <textarea
+                id="swal-observacoes"
+                class="swal2-textarea"
+                placeholder="Observações"
+            >${pet.observacoes || ''}</textarea>
         `,
 
         focusConfirm: false,
@@ -406,6 +538,11 @@ async function editarPet(id) {
 
             return {
 
+                nome_dono:
+                document
+                .getElementById('swal-nome-dono')
+                .value,
+
                 nome:
                 document
                 .getElementById('swal-nome')
@@ -424,6 +561,16 @@ async function editarPet(id) {
                 especie:
                 document
                 .getElementById('swal-especie')
+                .value,
+
+                peso:
+                document
+                .getElementById('swal-peso')
+                .value,
+
+                observacoes:
+                document
+                .getElementById('swal-observacoes')
                 .value
             };
         }
@@ -431,11 +578,24 @@ async function editarPet(id) {
 
     if (!formValues) return;
 
-    const { error } =
-    await supabaseClient
-        .from('pets')
-        .update(formValues)
-        .eq('id', id);
+    let error;
+
+    try {
+        // timeout de 5 segundos para update
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('timeout')), 5000)
+        );
+
+        const updatePromise = supabaseClient
+            .from('pets')
+            .update(formValues)
+            .eq('id', id);
+
+        const result = await Promise.race([updatePromise, timeoutPromise]);
+        error = result.error;
+    } catch (err) {
+        error = err;
+    }
 
     if (error) {
 
@@ -445,7 +605,7 @@ async function editarPet(id) {
 
             title: 'Erro',
 
-            text: error.message,
+            text: error.message || 'Erro ao atualizar',
 
             icon: 'error',
 
